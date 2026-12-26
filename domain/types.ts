@@ -1,7 +1,4 @@
-export interface ClimbHold {
-  x: number; // column, 0 = left
-  y: number; // row, 0 = bottom
-}
+export type Position = [x: number, y: number];
 
 export interface Climb {
   id: number;
@@ -9,10 +6,10 @@ export interface Climb {
   grade: string;
   setter: string | null;
   createdAt: number; // ms since epoch
-  start: ClimbHold[];
-  hands: ClimbHold[];
-  feet: ClimbHold[];
-  finish: ClimbHold[];
+  start: Position[];
+  hands: Position[];
+  feet: Position[];
+  finish: Position[];
 }
 
 // A climb before it has been saved: no id or createdAt yet.
