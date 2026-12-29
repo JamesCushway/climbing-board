@@ -68,3 +68,13 @@ export async function deleteClimb(id: number): Promise<void> {
   const db = await getDb();
   await db.runAsync('DELETE FROM climbs WHERE id = ?', id);
 }
+
+export async function searchClimbs(query: string, limit = 20): Promise<Climb[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<ClimbRow>(
+    'SELECT * FROM climbs WHERE name LIKE ? ORDER BY name LIMIT ?',
+    `%${query}%`,
+    limit
+  );
+  return rows.map(toClimb);
+}
