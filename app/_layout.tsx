@@ -1,0 +1,20 @@
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { Stack } from 'expo-router';
+import { initDatabase } from '../data/init';
+
+export default function RootLayout() {
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    initDatabase()
+      .then(() => setReady(true))
+      .catch((e) => setError(e));
+  }, []);
+
+  if (error) return <Text>Database failed to load: {error.message}</Text>;
+  if (!ready) return <ActivityIndicator />;
+
+  return <Stack />;
+}
