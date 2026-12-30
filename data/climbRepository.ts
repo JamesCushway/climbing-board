@@ -69,12 +69,24 @@ export async function deleteClimb(id: number): Promise<void> {
   await db.runAsync('DELETE FROM climbs WHERE id = ?', id);
 }
 
-export async function searchClimbs(query: string, limit = 20): Promise<Climb[]> {
+export async function searchClimbs(query: string, limit = 20, grades: string[] = []): Promise<Climb[]> {
+  const gradeParams = `(${grades.map(() => '?').join(', ')})`;
   const db = await getDb();
   const rows = await db.getAllAsync<ClimbRow>(
-    'SELECT * FROM climbs WHERE name LIKE ? ORDER BY name LIMIT ?',
+    `SELECT * FROM climbs WHERE name LIKE ? AND grade IN ${gradeParams} ORDER BY name LIMIT ?`,
     `%${query}%`,
+    ...grades,
     limit
+  );
+  return rows.map(toClimb);
+}
+
+export async function getClimbsByGrade(grades: string[]): Promise<Climb[]> {
+  const db = await getDb();
+  const gradeString = grades.join(', ');
+  const rows = await db.getAllAsync<ClimbRow>(
+    'SELECT * FROM climbs WHERE grade IN ?',
+    `(${gradeString})`,
   );
   return rows.map(toClimb);
 }

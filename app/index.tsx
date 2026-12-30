@@ -5,6 +5,8 @@ import { useClimbSearch } from '../hooks/useClimbSearch';
 import { useDebounce } from '../hooks/useDebounce';
 import { colors } from '../styles/theme';
 import { Ionicons } from '@expo/vector-icons';
+import { Slider } from '@miblanchard/react-native-slider';
+
 
 function ClimbRow({ climb }: { climb: Climb }) {
   return (
@@ -26,10 +28,15 @@ function ClimbRow({ climb }: { climb: Climb }) {
 }
 
 export default function Home() {
+  const [range, setRange] = useState<number[]>([0, 9]);
+  const grades = Array.from({ length: range[1] - range[0] + 1 }, (_, i) => `V${range[0] + i}`);
+  console.log(grades)
   const [text, setText] = useState('');
   const query = useDebounce(text, 250);
-  const { climbs, loading } = useClimbSearch(query);
+  const { climbs, loading } = useClimbSearch(query, grades);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  
+  
 
   return (
     <View style={styles.container}>
@@ -52,8 +59,19 @@ export default function Home() {
                 <Text style={styles.close}>✕</Text>
               </Pressable>
             </View>
-
-            {/* TODO: filter options go here */}
+            <View style={styles.slider}>
+              <Slider
+                value={range}
+                minimumValue={0}
+                maximumValue={9}
+                step={1}
+                onValueChange={(v) => setRange(v as number[])}
+                renderAboveThumbComponent={(_index: number, value: number) => (
+                  <Text style={styles.thumbLabel}>V{value}</Text>
+                )}
+              />
+            </View>
+            
           </View>
         </View>
       </Modal>
@@ -168,4 +186,21 @@ sheetHeader: {
 },
 sheetTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
 close: { fontSize: 18, color: colors.textMuted },
+thumbLabel: {
+  marginLeft: -4,
+  marginBottom: 4,
+  textAlign: 'center',
+  fontSize: 12,
+  fontWeight: '700',
+  color: colors.text,
+},
+mark: {
+  width: 2,
+  height: 10,
+  borderRadius: 1,
+  backgroundColor: colors.textMuted,
+},
+slider: {
+  marginTop: 20,
+}
 });
